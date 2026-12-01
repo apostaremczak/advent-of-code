@@ -14,3 +14,4 @@ My attempts at solving [Advent of Code](https://adventofcode.com/) over the year
 | 2022     | TypeScript   |
 | 2023     | Kotlin       |
 | 2024     | Java         |
+| 2026     | Python       |
