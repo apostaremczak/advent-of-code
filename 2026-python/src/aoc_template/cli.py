@@ -126,13 +126,26 @@ def create_day(day: int, year: int = 2026, force: bool = False) -> None:
     test_file.write_text(test_content)
     print(f"Created {test_file}")
 
+    # Fetch puzzle input
+    try:
+        input_path = save_input(year, day, force=force)
+        print(f"Input saved to: {input_path}")
+    except Exception as e:
+        print(f"Warning: Could not fetch input: {e}", file=sys.stderr)
+
+    # Fetch puzzle description
+    try:
+        desc_path = save_description(year, day)
+        print(f"Description saved to: {desc_path}")
+    except Exception as e:
+        print(f"Warning: Could not fetch description: {e}", file=sys.stderr)
+
     print(f"\nDay {day} setup complete!")
     print("\nNext steps:")
-    print("1. Add your session cookie to .env: AOC_SESSION=your_session_cookie")
-    print(f"2. Implement the solution in {solution_file}")
-    print(f"3. Add tests in {test_file}")
-    print(f"4. Run tests: uv run pytest {test_file}")
-    print(f"5. Run solution: uv run python {solution_file}")
+    print(f"1. Implement the solution in {solution_file}")
+    print(f"2. Add tests in {test_file}")
+    print(f"3. Run tests: uv run test {day}")
+    print(f"4. Run solution: uv run solution {day}")
 
 
 def fetch_description_cmd(day: int, year: int = 2026, output: Path | None = None, display_only: bool = False) -> None:

@@ -27,8 +27,10 @@ uv run aoc create 1
 This creates:
 - `day1/solution/day01.py`
 - `day1/tests/test_day01.py`
+- `day1/solution/input.txt` (fetched automatically)
+- `day1/description.txt` (fetched automatically)
 
-You can also fetch the puzzle input and description:
+You can also fetch input or description separately:
 
 ```bash
 uv run aoc fetch-input 1
