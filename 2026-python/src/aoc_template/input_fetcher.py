@@ -63,3 +63,29 @@ def load_input(year: int, day: int, cache_dir: Path | None = None) -> str:
     cache_file.write_text(input_text)
 
     return input_text
+
+
+def save_input(year: int, day: int, output_path: Path | None = None, force: bool = False) -> Path:
+    """
+    Fetch puzzle input and save it to a file.
+
+    Args:
+        year: Year of the puzzle
+        day: Day of the puzzle (1-25)
+        output_path: Path to save the input (defaults to day{day}/solution/input.txt)
+        force: Overwrite existing file if True
+
+    Returns:
+        Path to the saved input file
+    """
+    if output_path is None:
+        output_path = Path(f"day{day}") / "solution" / "input.txt"
+
+    if output_path.exists() and not force:
+        return output_path
+
+    input_text = fetch_input(year, day)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path.write_text(input_text)
+
+    return output_path

@@ -28,9 +28,10 @@ This creates:
 - `day1/solution/day01.py`
 - `day1/tests/test_day01.py`
 
-You can also fetch the puzzle description:
+You can also fetch the puzzle input and description:
 
 ```bash
+uv run aoc fetch-input 1
 uv run aoc fetch-desc 1
 ```
 

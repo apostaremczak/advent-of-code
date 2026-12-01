@@ -1,5 +1,5 @@
 from .base_solution import BaseSolution
-from .input_fetcher import fetch_input, load_input
+from .input_fetcher import fetch_input, load_input, save_input
 from .utils import (
     parse_lines,
     parse_ints,
@@ -20,6 +20,7 @@ __all__ = [
     "BaseSolution",
     "fetch_input",
     "load_input",
+    "save_input",
     "parse_lines",
     "parse_ints",
     "parse_grid",

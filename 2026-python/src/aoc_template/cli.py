@@ -3,6 +3,7 @@ import argparse
 from pathlib import Path
 import sys
 from .description_fetcher import save_description, fetch_and_display
+from .input_fetcher import save_input
 
 
 SOLUTION_TEMPLATE = '''"""
@@ -160,6 +161,28 @@ def fetch_description_cmd(day: int, year: int = 2026, output: Path | None = None
         sys.exit(1)
 
 
+def fetch_input_cmd(day: int, year: int = 2026, output: Path | None = None, force: bool = False) -> None:
+    """
+    Fetch and save puzzle input.
+
+    Args:
+        day: Day number (1-25)
+        year: Year of Advent of Code
+        output: Custom output path for input.txt
+        force: Overwrite existing file if True
+    """
+    if not 1 <= day <= 25:
+        print(f"Error: Day must be between 1 and 25, got {day}", file=sys.stderr)
+        sys.exit(1)
+
+    try:
+        saved_path = save_input(year, day, output, force=force)
+        print(f"Input saved to: {saved_path}")
+    except Exception as e:
+        print(f"Error fetching input: {e}", file=sys.stderr)
+        sys.exit(1)
+
+
 def main():
     """Main CLI entry point."""
     parser = argparse.ArgumentParser(
@@ -182,12 +205,21 @@ def main():
     desc_parser.add_argument("--output", type=Path, help="Custom output path")
     desc_parser.add_argument("--display", action="store_true", help="Display only, don't save")
 
+    # Fetch input command
+    input_parser = subparsers.add_parser("fetch-input", help="Fetch puzzle input")
+    input_parser.add_argument("day", type=int, help="Day number (1-25)")
+    input_parser.add_argument("--year", type=int, default=2026, help="Year (default: 2026)")
+    input_parser.add_argument("--output", type=Path, help="Custom output path")
+    input_parser.add_argument("--force", action="store_true", help="Overwrite existing file")
+
     args = parser.parse_args()
 
     if args.command == "create":
         create_day(args.day, args.year, args.force)
     elif args.command == "fetch-desc":
         fetch_description_cmd(args.day, args.year, args.output, args.display)
+    elif args.command == "fetch-input":
+        fetch_input_cmd(args.day, args.year, args.output, args.force)
     else:
         parser.print_help()
 
