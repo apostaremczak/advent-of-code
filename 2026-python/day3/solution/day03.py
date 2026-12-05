@@ -1,7 +1,6 @@
 """
 Advent of Code 2026 - Day 3
 """
-import numpy as np
 from dataclasses import dataclass
 from itertools import combinations
 from pathlib import Path
@@ -11,14 +10,41 @@ from aoc_template import BaseSolution, parse_grid
 @dataclass
 class ForestMap:
     tree_positions: set[tuple[int, int]]
-    max_row_idx: int
-    max_col_idx: int
 
-def rotate_clockwise(vector: np.ndarray):
-    return np.array([-vector[1], vector[0]])
+    def count_squares(self, allow_rotated: bool = False) -> int:
+        square_count = 0
 
-def rotate_counter_clockwise(vector: np.ndarray):
-    return np.array([vector[1], -vector[0]])
+        # For each tree, treat it as the top-left corner of a square
+        # Sorting by first coordinate guarantees that row_idx_2 >= row_idx_1
+        for top_left, top_right in combinations(sorted(self.tree_positions), 2):
+            x1, y1 = top_left
+            x2, y2 = top_right
+
+            # If rotation is not allowed, only consider pairs on the same row
+            if not allow_rotated and x1 != x2:
+                continue
+
+            # Only consider pairs where the second vertex is to the right of the first one
+            if y2 <= y1:
+                continue
+
+            # Calculate the difference as a vector:
+            # delta = [x2, y2] - [x1, y1] = [x2 - x1, y2 - y1];
+            # This vector represents a square's side
+            # Then, the second side is calculated by rotating the delta 90 deg. clockwise: second_side = [y, -x] = [col_delta, -row_delta]
+            row_delta = x2 - x1
+            col_delta = y2 - y1
+
+            # Bottom left vertex = top_left + rotated side vector
+            bottom_left = (x1 + col_delta, y1 - row_delta)
+            # Bottom right vertex = top_right + rotated side vector
+            bottom_right = (x2 + col_delta, y2 - row_delta)
+
+            if bottom_left in self.tree_positions and bottom_right in self.tree_positions:
+                square_count += 1
+
+        return square_count
+
 
 class Solution(BaseSolution):
     """Solution for Day 3."""
@@ -26,53 +52,23 @@ class Solution(BaseSolution):
     def parse_input(self, input_text: str) -> ForestMap:
         """Parse the input."""
         grid = parse_grid(input_text)
-        tree_positions = set()
-        for row_idx, line in enumerate(grid):
-            for col_idx, char in enumerate(line):
-                if char == "#":
-                    tree_positions.add((row_idx, col_idx))
-        return ForestMap(tree_positions, len(grid) - 1, len(grid[0]) - 1)
+        tree_positions =  {
+            (row_idx, col_idx)
+            for row_idx, line in enumerate(grid)
+            for col_idx, char in enumerate(line)
+            if char == "#"
+        }
+        return ForestMap(tree_positions)
 
     def part1(self):
         """Solve part 1."""
         forest_map = self.parse_input(self.input_text)
-        square_count = 0
-        for row_idx in range(forest_map.max_row_idx + 1):
-            row_trees = set(tree for tree in forest_map.tree_positions if tree[0] == row_idx)
-            for first, second in combinations(row_trees, 2):
-                side_length = abs(first[1] - second[1])
-                third = (row_idx + side_length, first[1])
-                fourth = (row_idx + side_length, second[1])
-                if third in forest_map.tree_positions and fourth in forest_map.tree_positions:
-                    square_count += 1
-        return square_count
+        return forest_map.count_squares(allow_rotated=False)
 
     def part2(self):
         """Solve part 2."""
         forest_map = self.parse_input(self.input_text)
-        squares = set()
-
-        for row_idx in range(forest_map.max_row_idx + 1):
-            row_trees = [np.array(tree) for tree in forest_map.tree_positions if tree[0] == row_idx]
-            trees_below = [np.array(tree) for tree in forest_map.tree_positions if tree[0] > row_idx]
-            for vertex_1 in row_trees:
-                # Only consider rotated trees
-                vertex_candidates = [t for t in trees_below if vertex_1[1] != t[1]]
-                for vertex_2 in vertex_candidates:
-                    side_vector = vertex_2 - vertex_1
-                    side_rotated_clockwise = rotate_clockwise(side_vector)
-                    vertex_candidate_3 = vertex_1 + side_rotated_clockwise
-                    vertex_candidate_4 = vertex_2 + side_rotated_clockwise
-                    if tuple(vertex_candidate_3) in forest_map.tree_positions and tuple(vertex_candidate_4) in forest_map.tree_positions:
-                        vertices: list[tuple[int, int]] = [tuple(vertex_1), tuple(vertex_2), tuple(vertex_candidate_3), tuple(vertex_candidate_4)]
-                        squares.add(frozenset(vertices))
-                    side_rotated_counter_clockwise = rotate_counter_clockwise(side_vector)
-                    vertex_candidate_5 = vertex_1 + side_rotated_counter_clockwise
-                    vertex_candidate_6 = vertex_2 + side_rotated_counter_clockwise
-                    if tuple(vertex_candidate_5) in forest_map.tree_positions and tuple(vertex_candidate_6) in forest_map.tree_positions:
-                        squares.add(frozenset([tuple(vertex_1), tuple(vertex_2), tuple(vertex_candidate_5), tuple(vertex_candidate_6)]))
-
-        return self.part1() + len(squares)
+        return forest_map.count_squares(allow_rotated=True)
 
 
 if __name__ == "__main__":
