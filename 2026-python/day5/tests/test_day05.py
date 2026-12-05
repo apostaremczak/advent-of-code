@@ -20,12 +20,6 @@ def solution(example_input):
     return Solution(example_input)
 
 
-def test_parse_input(solution):
-    """Test input parsing."""
-    # TODO: Add parsing tests
-    pass
-
-
 def test_part1(solution):
     """Test part 1 solution."""
     expected = 4268
@@ -34,9 +28,8 @@ def test_part1(solution):
 
 def test_part2(solution):
     """Test part 2 solution."""
-    # TODO: Add part 2 tests
-    expected = None  # Replace with expected value
-    # assert solution.part2() == expected
+    expected = 35332647
+    assert solution.part2() == expected
 
 
 def test_press_buttons():

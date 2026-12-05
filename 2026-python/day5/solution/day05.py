@@ -4,40 +4,35 @@ Advent of Code 2026 - Day 5
 from pathlib import Path
 from aoc_template import BaseSolution
 import re
+from collections import deque
 from itertools import permutations, combinations_with_replacement
 
-def press_buttons(buttons: list[str]):
-    display = 0
+
+def press_button(button: str, display: int) -> int:
+    if button.isdigit():
+        display = int(str(display) + button)
+    elif button.startswith("*"):
+        factor = int(button[1:])
+        display *= factor
+    elif button.startswith("/"):
+        divider = int(button[1:])
+        display //= divider
+    elif "->" in button:
+        original, replacement = button.split("->")
+        new_display = str(display).replace(original, replacement)
+        display = int(new_display)
+    elif button == "oct":
+        display = int(str(oct(display).replace("0o", "")))
+    elif button == "bksp":
+        display //= 10
+    else:
+        raise ValueError(f"Incorrect button value: '{button}'")
+    return display
+
+
+def press_buttons(buttons: list[str], display: int = 0):
     for button in buttons:
-        if re.match(r"^\d+$", button):
-            if display == 0:
-                display = int(button)
-            else:
-                display = int(str(display) + button)
-        elif button.startswith("*"):
-            factor = int(button[1:])
-            display *= factor
-        elif button.startswith("/"):
-            divider = int(button[1:])
-            display //= divider
-        elif "->" in button:
-            original, replacement = button.split("->")
-            new_display = ""
-            for char in str(display):
-                if char == original:
-                    new_display += replacement
-                else:
-                    new_display += char
-            display = int(new_display)
-        elif button == "oct":
-            display = int(str(oct(display).replace("0o", "")))
-        elif button == "bksp":
-            if 0 <= display <= 9:
-                display = 0
-            if display >= 10:
-                display = int(str(display)[:-1])
-        else:
-            raise ValueError(f"Incorrect button value: '{button}'")
+        display = press_button(button, display)
     return display
 
 
@@ -60,8 +55,20 @@ class Solution(BaseSolution):
 
     def part2(self):
         """Solve part 2."""
-        # TODO: Implement part 2
-        pass
+        buttons = self.parse_input(self.input_text)
+
+        # BFS: Start at 0 and examine all the reachable numbers which are at most 9,999
+        reachable_numbers = {0}
+        queue = deque([0])
+        while queue:
+            current_display = queue.popleft()
+            for button in buttons:
+                next_display = press_button(button, current_display)
+                if next_display < 10_000 and next_display not in reachable_numbers:
+                    reachable_numbers.add(next_display)
+                    queue.append(next_display)
+
+        return sum(reachable_numbers)
 
 
 if __name__ == "__main__":
