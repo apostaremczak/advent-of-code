@@ -13,6 +13,7 @@ dependencies = [
     "python-dotenv>=1.0.0",
     "beautifulsoup4>=4.12.0",
     "pytest-watcher>=0.4.0",
+    "numpy>=2.5.5",
 ]
 
 [project.scripts]
