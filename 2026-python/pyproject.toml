@@ -14,6 +14,7 @@ dependencies = [
     "beautifulsoup4>=4.12.0",
     "pytest-watcher>=0.4.0",
     "numpy>=2.5.5",
+    "z3-solver>=5.5.0.0",
 ]
 
 [project.scripts]
